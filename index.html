@@ -1811,25 +1811,40 @@
         });
     }
 
-    function renderLeaderboard() {
-        const players = getSortedLeaderboard();
+       function renderLeaderboard() {
+        const query = (document.getElementById('searchNickInput')?.value || '').trim().toLowerCase();
+        const allSorted = getSortedLeaderboard();
         const listEl = document.getElementById('leaderboardSection');
         listEl.innerHTML = '';
 
-        players.forEach((player, idx) => {
+        const filtered = allSorted.filter(p =>
+            p.name.toLowerCase().includes(query) || (p.login && p.login.toLowerCase().includes(query))
+        );
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = `<div class="test-card"><div class="test-info"><div class="test-title">Игрок с таким ником не найден</div></div></div>`;
+            return;
+        }
+
+        filtered.forEach((player) => {
+            const realRank = allSorted.findIndex(u => u.id === player.id) + 1;
             const acc = player.totalAnswered > 0 ? Math.round((player.correct / player.totalAnswered) * 100) : 0;
             const lvl = Math.floor(player.xp / 150) + 1;
             const isMe = player.id === currentUser.id;
             const isFriend = currentUser.friends && currentUser.friends.includes(player.id);
             const isLiked = player.likedBy && player.likedBy.includes(currentUser.id);
+            const init = player.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
 
             const card = document.createElement('div');
             card.className = 'test-card';
             if (isMe) card.style.border = '2px solid var(--gold-btn)';
 
             card.innerHTML = `
-                <div class="swap-badge" style="width:38px; height:38px; font-weight:800; background:${idx === 0 ? 'var(--gold-btn)' : 'var(--sidebar-bg)'}">
-                    #${idx + 1}
+                <div class="swap-badge" style="width:36px; height:36px; font-weight:800; background:${realRank === 1 ? 'var(--gold-btn)' : 'var(--sidebar-bg)'}">
+                    #${realRank}
+                </div>
+                <div class="mini-user-pic">
+                    ${player.avatar ? `<img src="${player.avatar}">` : init}
                 </div>
                 <div class="test-info">
                     <div class="test-era">УРОВЕНЬ ${lvl} • ТОЧНОСТЬ ${acc}% • ${player.xp} XP</div>
@@ -1858,7 +1873,7 @@
         if (currentUser.role === 'guest') return alert('Гости не могут менять имя. Зарегистрируйтесь!');
         const val = document.getElementById('nameInput').value.trim();
         const errBox = document.getElementById('nameFilterMsg');
-        const badReason = checkNicknameAllowed(val);
+        const badReason = checkNicknameAllowed(val, currentUser.id);
 
         if (badReason) {
             errBox.textContent = badReason;
@@ -1892,7 +1907,9 @@
         const userPlace = leaderboard.findIndex(p => p.id === currentUser.id) + 1;
 
         const initials = currentUser.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
-        document.getElementById('sideAvatar').textContent = initials || 'ИГ';
+        const sideAvEl = document.getElementById('sideAvatar');
+        sideAvEl.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" alt="avatar">` : (initials || 'ИГ');
+
         document.getElementById('sideUserName').textContent = currentUser.name.toUpperCase();
         document.getElementById('sideUserRank').textContent = rankTitle;
 
@@ -1912,7 +1929,6 @@
         document.getElementById('profileTotalCount').textContent = `Всего ответов: ${currentUser.totalAnswered}`;
         document.getElementById('profileAccuracyStat').textContent = `Точность: ${acc}%`;
 
-        // Счётчики друзей, уведомлений и жалоб
         document.getElementById('friendsCountBadge').textContent = currentUser.friends ? currentUser.friends.length : 0;
 
         const warnCount = currentUser.warnings ? currentUser.warnings.length : 0;
@@ -1934,6 +1950,7 @@
             document.getElementById('reportsCountBadge').textContent = openReps;
         }
     }
+
 </script>
 
 </body>
