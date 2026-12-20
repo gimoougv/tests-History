@@ -951,7 +951,14 @@
                     </div>
 
                     <!-- ДОСКА ЛИДЕРОВ -->
-                    <div class="cards-list" id="leaderboardSection" style="display:none;"></div>
+                                       <div id="leaderboardWrapper" style="display:none; flex-direction:column; gap:12px;">
+                        <div class="pill-control" style="background:#fff; padding:10px 18px; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+                            <span>🔍</span>
+                            <input type="text" id="searchNickInput" oninput="renderLeaderboard()" placeholder="Поиск игрока по нику или логину..." style="border:none; background:transparent; width:100%; outline:none; font-size:13px; font-weight:600; color:var(--text-dark);">
+                        </div>
+                        <div class="cards-list" id="leaderboardSection"></div>
+                    </div>
+
 
                     <!-- ДРУЗЬЯ -->
                     <div class="cards-list" id="friendsSection" style="display:none;"></div>
