@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HistoryLab 1000 — Платформа тестирования, рейтинга и сообщества</title>
+    <style>
+        :root {
+            --bg-outer: #D9E5E4;
+            --accent-yellow: #E6A817;
+            --sidebar-bg: #3B544E;
+            --sidebar-dark: #2F443F;
+            --main-bg: #ECF2F1;
+            --card-bg: #FFFFFF;
+            --gold-btn: #D5A03A;
+            --gold-btn-hover: #C08D2B;
+            --text-dark: #2C3E3A;
+            --text-muted: #7F918D;
+            --border-light: #E0E8E7;
+            --danger: #C94A4A;
+            --success: #2E8B57;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-outer);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            overflow-x: hidden;
+        }
+
+        .app-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1360px;
+        }
+
+        .decor-circle {
+            position: absolute;
+            top: -55px;
+            left: -55px;
+            width: 240px;
+            height: 240px;
+            background-color: var(--accent-yellow);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        /* ЭКРАН АВТОРИЗАЦИИ */
+        .auth-screen {
+            position: relative;
+            z-index: 2;
+            background: var(--card-bg);
+            border-radius: 26px;
+            box-shadow: 0 25px 50px rgba(34, 51, 47, 0.18);
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            overflow: hidden;
+            min-height: 620px;
+        }
+
+        .auth-left {
+            background: var(--sidebar-bg);
+            color: #fff;
+            padding: 44px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .auth-right {
+            padding: 40px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 18px;
+            background: var(--main-bg);
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: #DDE6E4;
+            padding: 4px;
+            border-radius: 22px;
+            gap: 4px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 9px 10px;
+            border-radius: 18px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .auth-tab.active {
+            background: var(--sidebar-bg);
+            color: #fff;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .auth-input {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .auth-input:focus {
+            border-color: var(--gold-btn);
+        }
+
+        .auth-divider {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin: 4px 0;
+        }
+
+        .ghost-btn {
+            background: #fff;
+            border: 1px solid var(--sidebar-bg);
+            color: var(--sidebar-bg);
+            border-radius: 22px;
+            padding: 11px 18px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .ghost-btn:hover {
+            background: var(--sidebar-bg);
+            color: #fff;
+        }
+
+        .creator-hint-box {
+            background: var(--sidebar-dark);
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #D2E0DC;
+        }
+
+        /* ОСНОВНОЙ ДАШБОРД */
+        .dashboard {
+            position: relative;
+            z-index: 1;
+            display: none;
+            background-color: var(--main-bg);
+            border-radius: 26px;
+            box-shadow: 0 25px 50px rgba(34, 51, 47, 0.15);
+            overflow: hidden;
+            min-height: 820px;
+        }
+
+        .sidebar {
+            width: 265px;
+            background-color: var(--sidebar-bg);
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            padding: 28px 0 22px 0;
+            flex-shrink: 0;
+        }
+
+        .profile-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0 18px 20px 18px;
+        }
+
+        .avatar-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-btn);
+            padding: 3px;
+            margin-bottom: 10px;
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #52736B, #253833);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--gold-btn);
+        }
+
+        .profile-name {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-rank-side {
+            font-size: 10px;
+            color: var(--gold-btn);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding-left: 16px;
+            margin-bottom: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #C7D6D2;
+            cursor: pointer;
+            border-radius: 24px 0 0 24px;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .nav-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item svg {
+            width: 17px;
+            height: 17px;
+            fill: var(--gold-btn);
+            flex-shrink: 0;
+        }
+
+        .nav-item:hover {
+            color: #FFFFFF;
+        }
+
+        .nav-item.active {
+            background-color: var(--main-bg);
+            color: var(--sidebar-bg);
+        }
+
+        .nav-badge {
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+
+        .sidebar-footer {
+            padding: 16px 22px 0 22px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: var(--sidebar-dark);
+            border: 1px solid #4E6B64;
+            color: #D2E0DC;
+            padding: 9px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff;
+        }
+
+        /* ОСНОВНОЙ КОНТЕНТ */
+        .main-content {
+            flex: 1;
+            padding: 26px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .filter-panel {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 16px 20px;
+            box-shadow: 0 8px 20px rgba(44, 62, 58, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 2fr 1.1fr 1.3fr;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .pill-control {
+            background-color: var(--main-bg);
+            border-radius: 25px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .pill-control select {
+            border: none;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-dark);
+            width: 100%;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .swap-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: var(--sidebar-bg);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .search-btn {
+            background-color: var(--gold-btn);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 25px;
+            padding: 11px 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .search-btn:hover {
+            background-color: var(--gold-btn-hover);
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .results-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 10px;
+        }
+
+        .small-pill {
+            background: var(--card-bg);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 560px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .test-card {
+            position: relative;
+            background-color: var(--card-bg);
+            border-radius: 18px;
+            padding: 16px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 6px 16px rgba(44, 62, 58, 0.04);
+        }
+
+        .test-card::before,
+        .test-card::after {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background-color: var(--main-bg);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .test-card::before { left: -8px; }
+        .test-card::after { right: -8px; }
+
+        .test-thumb {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px solid var(--border-light);
+            background: #F6F9F8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .test-info { flex: 1; }
+
+        .test-era {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--gold-btn);
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .test-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 3px;
+        }
+
+        .test-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mini-action-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-gold { background: var(--gold-btn); color: #fff; }
+        .btn-green { background: var(--sidebar-bg); color: #fff; }
+        .btn-like { background: #FCE8E8; color: var(--danger); }
+        .btn-like.liked { background: var(--danger); color: #fff; }
+        .btn-report { background: #F2F4F4; color: var(--text-muted); }
+        .btn-report:hover { background: var(--danger); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+
+        /* АКТИВНЫЙ ТЕСТ */
+        .quiz-box {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 24px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .quiz-box.active { display: flex; }
+
+        .quiz-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 10px;
+        }
+
+        .back-link {
+            background: var(--main-bg);
+            border: none;
+            padding: 7px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--sidebar-bg);
+            cursor: pointer;
+        }
+
+        .question-visual {
+            width: 100%;
+            max-height: 200px;
+            background: #F4F8F7;
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-light);
+        }
+
+        .visual-caption {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.45;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .option-btn {
+            text-align: left;
+            background-color: var(--main-bg);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            padding: 12px 15px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--gold-btn);
+            background-color: #FFFFFF;
+        }
+
+        .option-btn.correct { background-color: #DDF3E8; border-color: #2E8B57; color: #1B5E3A; }
+        .option-btn.wrong { background-color: #FCE4E4; border-color: #C94A4A; color: #8A2424; }
+
+        .explanation-box {
+            display: none;
+            background-color: #FBF6EA;
+            border-left: 4px solid var(--gold-btn);
+            padding: 11px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        /* МОДАЛЬНОЕ ОКНО ЖАЛОБЫ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 38, 35, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 22px;
+            padding: 26px;
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* ПРАВАЯ ПАНЕЛЬ */
+        .right-panel {
+            background-color: var(--sidebar-bg);
+            border-radius: 22px;
+            padding: 22px 18px;
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .route-code { font-size: 20px; font-weight: 800; }
+        .route-sub { font-size: 10px; color: #A8BDB8; text-transform: uppercase; }
+
+        .timeline-illustration {
+            background-color: var(--sidebar-dark);
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .slider-track {
+            height: 6px;
+            background: var(--sidebar-dark);
+            border-radius: 4px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+
+        .slider-fill {
+            height: 100%;
+            width: 30%;
+            background: var(--gold-btn);
+            transition: width 0.3s ease;
+        }
+
+        .gold-tag {
+            background: var(--gold-btn);
+            color: #fff;
+            padding: 5px 11px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .warning-banner {
+            background: #FCE4E4;
+            border: 1px solid var(--danger);
+            color: #8A2424;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="decor-circle"></div>
+
+    <!-- ЭКРАН ВХОДА И РЕГИСТРАЦИИ -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-left">
+            <div>
+                <div style="font-size: 12px; font-weight: 700; color: var(--gold-btn); letter-spacing: 1px; margin-bottom: 8px;">HISTORYLAB • 1000 ВОПРОСОВ</div>
+                <h1 style="font-size: 28px; line-height: 1.25; margin-bottom: 14px;">Соревновательная платформа по истории</h1>
+                <p style="font-size: 13px; color: #C7D6D2; line-height: 1.6;">
+                    Проходите сложные экзаменационные модули с картами и источниками, зарабатывайте уровни, добавляйте друзей и соревнуйтесь в рейтинге.
+                </p>
+            </div>
+
+            <div class="creator-hint-box">
+                <div style="color: var(--gold-btn); font-weight: 700; margin-bottom: 4px;">👑 Доступ Создателя (Модерация):</div>
+                Логин: <strong>creator</strong> • Пароль: <strong>admin123</strong><br>
+                <span style="font-size: 11px; color: #A8BDB8;">Позволяет проверять жалобы на имена, выдавать предупреждения и блокировать нарушителей.</span>
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="authTabLogin" onclick="switchAuthMode('login')">ВХОД ПО ЛОГИНУ</button>
+                <button class="auth-tab" id="authTabReg" onclick="switchAuthMode('register')">РЕГИСТРАЦИЯ</button>
+                <button class="auth-tab" id="authTabEmail" onclick="switchAuthMode('email')">ВХОД ПО ПОЧТЕ</button>
+            </div>
+
+            <div id="authErrorBox" style="display:none; color: var(--danger); font-size: 12px; font-weight: 700;"></div>
+
+            <!-- ФОРМА ВХОДА ПО ЛОГИНУ И ПАРОЛЮ -->
+            <div class="auth-form" id="formLogin">
+                <input type="text" id="loginUsername" class="auth-input" placeholder="Логин или никнейм">
+                <input type="password" id="loginPassword" class="auth-input" placeholder="Пароль">
+                <button class="search-btn" onclick="handleLogin()">ВОЙТИ В АККАУНТ</button>
+            </div>
+
+            <!-- ФОРМА РЕГИСТРАЦИИ -->
+            <div class="auth-form" id="formRegister" style="display:none;">
+                <input type="text" id="regName" class="auth-input" placeholder="Отображаемое имя (без запрещённых слов)">
+                <input type="text" id="regLogin" class="auth-input" placeholder="Придумайте логин">
+                <input type="email" id="regEmail" class="auth-input" placeholder="Электронная почта (email)">
+                <input type="password" id="regPass" class="auth-input" placeholder="Пароль">
+                <button class="search-btn" onclick="handleRegister()">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+            </div>
+
+            <!-- ФОРМА ВХОДА ПО ПОЧТЕ -->
+            <div class="auth-form" id="formEmail" style="display:none;">
+                <input type="email" id="emailLoginInput" class="auth-input" placeholder="Введите ваш Email">
+                <input type="password" id="emailPassInput" class="auth-input" placeholder="Пароль от почты / аккаунта">
+                <button class="search-btn" onclick="handleEmailLogin()">ВОЙТИ ЧЕРЕЗ ПОЧТУ</button>
+            </div>
+
+            <div class="auth-divider">— ИЛИ БЫСТРЫЙ ДОСТУП —</div>
+            <button class="ghost-btn" onclick="loginAsGuest()">👤 ВОЙТИ КАК ГОСТЬ (БЕЗ РЕГИСТРАЦИИ)</button>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ ДАШБОРД -->
+    <div class="dashboard" id="dashboardScreen">
+        <aside class="sidebar">
+            <div class="profile-block">
+                <div class="avatar-ring">
+                    <div class="avatar-inner" id="sideAvatar">ИГ</div>
+                </div>
+                <div class="profile-name" id="sideUserName">ИГРОК</div>
+                <div class="profile-rank-side" id="sideUserRank">УРОВЕНЬ 1 • ИСКАТЕЛЬ</div>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item active" id="nav-tests" onclick="toggleSection('tests')">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                        БАЗА ТЕСТОВ (1000)
+                    </div>
+                </li>
+                <li class="nav-item" id="nav-leaderboard" onclick="toggleSection('leaderboard')">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+                        ДОСКА ЛИДЕРОВ
+                    </div>
+                </li>
+                <li class="nav-item" id="nav-friends" onclick="toggleSection('friends')">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                        ДРУЗЬЯ
+                    </div>
+                    <span class="nav-badge" style="background: var(--gold-btn);" id="friendsCountBadge">0</span>
+                </li>
+                <li class="nav-item" id="nav-notifications" onclick="toggleSection('notifications')">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                        УВЕДОМЛЕНИЯ
+                    </div>
+                    <span class="nav-badge" id="notifCountBadge" style="display:none;">0</span>
+                </li>
+                <li class="nav-item" id="nav-profile" onclick="toggleSection('profile')">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        МОЙ ПРОФИЛЬ
+                    </div>
+                </li>
+                <li class="nav-item" id="nav-admin" style="display:none;" onclick="toggleSection('admin')">
+                    <div class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                        ПАНЕЛЬ СОЗДАТЕЛЯ
+                    </div>
+                    <span class="nav-badge" id="reportsCountBadge">0</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()">ВЫЙТИ ИЗ АККАУНТА</button>
+            </div>
+        </aside>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <main class="main-content">
+            <div class="warning-banner" id="activeWarningBanner"></div>
+
+            <section class="filter-panel">
+                <div class="filter-row">
+                    <div class="pill-control">
+                        <select id="eraFilter" onchange="renderTests()">
+                            <option value="all">ВСЕ ЭПОХИ (1000 ВОПРОСОВ)</option>
+                            <option value="19">РОССИЯ В XIX ВЕКЕ (1801–1894)</option>
+                            <option value="rev">РЕВОЛЮЦИИ И ГРАЖДАНСКАЯ ВОЙНА</option>
+                            <option value="ww2">ВЕЛИКАЯ ОТЕЧЕСТВЕННАЯ ВОЙНА</option>
+                            <option value="ussr">СССР (1945–1991)</option>
+                            <option value="culture">АРХИТЕКТУРА, ЖИВОПИСЬ И НАУКА</option>
+                        </select>
+                        <span class="swap-badge">⇄</span>
+                    </div>
+
+                    <div class="pill-control">
+                        <span>🔥 СЛОЖНЫЙ УРОВЕНЬ</span>
+                    </div>
+
+                    <button class="search-btn" onclick="startRandomMarathon()">СЛУЧАЙНЫЙ БЛИЦ (20)</button>
+                </div>
+            </section>
+
+            <div class="results-header">
+                <div class="results-title" id="resultsCount">МОДУЛИ (1000 ВОПРОСОВ)</div>
+                <div class="header-badges">
+                    <div class="small-pill" id="accuracyHeaderBadge">ТОЧНОСТЬ: 0%</div>
+                    <div class="small-pill" id="totalScoreDisplay">ОПЫТ: 0 XP</div>
+                </div>
+            </div>
+
+            <div class="workspace-grid">
+                <div>
+                    <!-- СПИСОК ТЕСТОВ -->
+                    <div class="cards-list" id="testsList"></div>
+
+                    <!-- ОКНО ПРОХОЖДЕНИЯ ТЕСТА -->
+                    <div class="quiz-box" id="quizBox">
+                        <div class="quiz-top">
+                            <button class="back-link" onclick="closeQuiz()">← К СПИСКУ МОДУЛЕЙ</button>
+                            <span id="questionCounter" style="font-size:12px; font-weight:700; color:var(--text-muted);">ВОПРОС 1 ИЗ 20</span>
+                        </div>
+                        <div class="question-visual" id="questionVisual"></div>
+                        <div class="question-text" id="questionText"></div>
+                        <div class="options-list" id="optionsList"></div>
+                        <div class="explanation-box" id="explanationBox"></div>
+                        <div style="display:flex; justify-content:flex-end;">
+                            <button class="search-btn" id="nextBtn" style="display:none;" onclick="nextQuestion()">ДАЛЕЕ →</button>
+                        </div>
+                    </div>
+
+                    <!-- ДОСКА ЛИДЕРОВ -->
+                    <div class="cards-list" id="leaderboardSection" style="display:none;"></div>
+
+                    <!-- ДРУЗЬЯ -->
+                    <div class="cards-list" id="friendsSection" style="display:none;"></div>
+
+                    <!-- УВЕДОМЛЕНИЯ -->
+                    <div class="cards-list" id="notificationsSection" style="display:none;"></div>
+
+                    <!-- ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ -->
+                    <div class="cards-list" id="profileSection" style="display:none;">
+                        <div class="test-card" style="flex-direction: column; align-items: stretch; gap: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div class="test-era" id="profileRankTitle">УРОВЕНЬ 1 • ИСКАТЕЛЬ</div>
+                                    <div class="test-title" id="profileNameTitle">Игрок</div>
+                                    <div class="test-meta" id="profileRoleMeta">Статус аккаунта: Активен</div>
+                                </div>
+                                <div class="gold-tag" id="profileXpTitle">0 / 150 XP</div>
+                            </div>
+
+                            <div class="slider-track" style="background: #E0E8E7; height: 10px;">
+                                <div class="slider-fill" id="profileXpBar" style="width: 0%;"></div>
+                            </div>
+
+                            <div style="display: flex; gap: 20px; font-size: 13px; font-weight: 700; color: var(--text-dark);">
+                                <span id="profileCorrectCount">Верных ответов: 0</span>
+                                <span id="profileTotalCount">Всего ответов: 0</span>
+                                <span id="profileAccuracyStat">Точность: 0%</span>
+                            </div>
+
+                            <div style="border-top: 1px solid var(--border-light); padding-top: 12px; display: flex; gap: 10px;">
+                                <input type="text" id="nameInput" class="auth-input" style="flex:1;" placeholder="Новое имя (проверяется фильтром)...">
+                                <button class="search-btn" onclick="changeUserName()">ИЗМЕНИТЬ ИМЯ</button>
+                            </div>
+                            <div id="nameFilterMsg" style="font-size: 12px; font-weight: 700; color: var(--danger); display:none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- ПАНЕЛЬ СОЗДАТЕЛЯ (МОДЕРАЦИЯ И ЖАЛОБЫ) -->
+                    <div class="cards-list" id="adminSection" style="display:none;"></div>
+                </div>
+
+                <!-- ПРАВАЯ ПАНЕЛЬ -->
+                <aside class="right-panel">
+                    <div>
+                        <div class="route-header">
+                            <div>
+                                <div class="route-sub">БАЗА ЗНАНИЙ</div>
+                                <div class="route-code">1000</div>
+                            </div>
+                            <div style="font-size:11px; color:#D5A03A; font-weight:700;" id="sideRoleTag">УЧАСТНИК</div>
+                            <div style="text-align:right;">
+                                <div class="route-sub">МОДУЛЕЙ</div>
+                                <div class="route-code">50</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-illustration" style="margin-top:16px;">
+                            <svg width="100%" height="130" viewBox="0 0 260 130">
+                                <circle cx="130" cy="65" r="48" fill="none" stroke="#4D6B64" stroke-width="1" stroke-dasharray="3 3"/>
+                                <path d="M 35 90 Q 130 20 225 80" fill="none" stroke="#D5A03A" stroke-width="2.5"/>
+                                <circle cx="35" cy="90" r="5" fill="#D5A03A"/>
+                                <circle cx="130" cy="54" r="5" fill="#FFFFFF"/>
+                                <circle cx="225" cy="80" r="5" fill="#D5A03A"/>
+                                <text x="20" y="112" fill="#FFFFFF" font-size="10" font-weight="bold">XIX ВЕК</text>
+                                <text x="105" y="40" fill="#D5A03A" font-size="10" font-weight="bold">1917–1945</text>
+                                <text x="195" y="102" fill="#FFFFFF" font-size="10" font-weight="bold">СССР</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="stats-slider-block">
+                        <div style="font-size:11px; font-weight:700; color:#A8BDB8;">ПРОГРЕСС УРОВНЯ</div>
+                        <div class="slider-track">
+                            <div class="slider-fill" id="sideProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <span class="gold-tag" id="sideRankShort">УРОВЕНЬ 1</span>
+                            <span class="gold-tag" id="sidePlaceBadge">ТОП: #1</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ОТПРАВКИ ЖАЛОБЫ НА ИМЯ -->
+<div class="modal-overlay" id="reportModal">
+    <div class="modal-card">
+        <div class="test-era">МОДЕРАЦИЯ СООБЩЕСТВА</div>
+        <div class="test-title" id="reportTargetTitle">Жалоба на игрока</div>
+        <select id="reportReasonSelect" class="auth-input">
+            <option value="Нецензурная лексика или оскорбления в имени">Нецензурная лексика / оскорбления</option>
+            <option value="Запрещённая символика или провокационный ник">Запрещённая символика / провокация</option>
+            <option value="Спам или реклама в профиле">Спам или реклама в профиле</option>
+        </select>
+        <input type="text" id="reportCommentInput" class="auth-input" placeholder="Дополнительный комментарий (необязательно)">
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button class="ghost-btn" onclick="closeReportModal()">ОТМЕНА</button>
+            <button class="search-btn" style="background:var(--danger);" onclick="submitReport()">ОТПРАВИТЬ ЖАЛОБУ</button>
+        </div>
+    </div>
+</div>
+<script>
+    // Векторные иллюстрации
+    const illustrations = {
+        borodino: `<svg width="260" height="135" viewBox="0 0 260 135"><rect width="260" height="135" rx="10" fill="#EAE3D2"/><path d="M 20 28 Q 120 42 240 18" stroke="#5B8FA8" stroke-width="6" fill="none"/><polygon points="120,72 112,85 128,85" fill="#C94A4A"/><text x="136" y="80" font-size="9" fill="#2C3E3A" font-weight="bold">Батарея Раевского</text><text x="30" y="102" font-size="9" fill="#8A2424" font-weight="bold">Кампания 1812 г.</text></svg>`,
+        stalingrad: `<svg width="260" height="135" viewBox="0 0 260 135"><rect width="260" height="135" rx="10" fill="#E8ECEB"/><path d="M 175 10 Q 155 70 185 130" stroke="#4A89DC" stroke-width="8" fill="none"/><circle cx="152" cy="70" r="14" fill="#C94A4A" fill-opacity="0.25" stroke="#C94A4A" stroke-width="2"/><text x="85" y="73" font-size="9" fill="#8A2424" font-weight="bold">Операция «Уран»</text></svg>`,
+        palace: `<svg width="260" height="135" viewBox="0 0 260 135"><rect width="260" height="135" rx="10" fill="#F0F4F8"/><rect x="40" y="65" width="180" height="48" fill="#5D9CEC" stroke="#2C3E3A" stroke-width="1.5"/><polygon points="35,65 130,34 225,65" fill="#FFFFFF" stroke="#2C3E3A" stroke-width="1.5"/><text x="68" y="128" font-size="9" fill="#2C3E3A" font-weight="bold">Архитектура и искусство</text></svg>`,
+        reforms: `<svg width="260" height="135" viewBox="0 0 260 135"><rect width="260" height="135" rx="10" fill="#F6F3EC"/><rect x="55" y="16" width="150" height="100" rx="6" fill="#FFFDF9" stroke="#D5A03A" stroke-width="2"/><text x="76" y="36" font-size="9" fill="#2C3E3A" font-weight="bold">ГОСУДАРСТВЕННЫЙ АКТ</text></svg>`,
+        revolution: `<svg width="260" height="135" viewBox="0 0 260 135"><rect width="260" height="135" rx="10" fill="#F2ECEB"/><polygon points="45,112 130,28 215,112" fill="none" stroke="#C94A4A" stroke-width="2.5"/><text x="84" y="80" font-size="10" fill="#8A2424" font-weight="bold">ПЕТРОГРАД • 1917</text></svg>`,
+        ussr: `<svg width="260" height="135" viewBox="0 0 260 135"><rect width="260" height="135" rx="10" fill="#E9EFF2"/><circle cx="130" cy="62" r="40" fill="none" stroke="#3B544E" stroke-width="2" stroke-dasharray="5 3"/><circle cx="130" cy="62" r="12" fill="#D5A03A"/><text x="72" y="122" font-size="9" fill="#2C3E3A" font-weight="bold">Наука и история СССР</text></svg>`
+    };
+
+    // Фильтр запрещённых слов в никнеймах
+    const forbiddenWords = ['дурак', 'идиот', 'мат', 'спам', 'админ', 'рейх', 'наци', 'террор', 'лох', 'сука', 'бля', 'хуй', 'пизд'];
+
+    function checkNicknameAllowed(name) {
+        const lower = name.toLowerCase();
+        if (name.trim().length < 2) return 'Имя должно содержать минимум 2 символа.';
+        for (let w of forbiddenWords) {
+            if (lower.includes(w)) return `Имя содержит запрещённое слово («${w}»). Выберите другой никнейм.`;
+        }
+        return null;
+    }
+
+    // Инициализация базы пользователей, жалоб и уведомлений в localStorage
+    const defaultUsers = [
+        { id: 'u_creator', login: 'PoLLina', pass: 'pOl_1501', email: 'pollina.creator@historylab.ru', name: 'Полина (Создатель)', role: 'creator', xp: 1650, correct: 110, totalAnswered: 114, likes: 48, likedBy: [], friends: ['u_1', 'u_2'], warnings: [], blocked: false },
+        { id: 'u_1', login: 'sokolov', pass: '1234', email: 'sokolov@mail.ru', name: 'Дмитрий Соколов', role: 'user', xp: 1200, correct: 80, totalAnswered: 86, likes: 24, likedBy: [], friends: ['u_creator'], warnings: [], blocked: false },
+        { id: 'u_2', login: 'volkova', pass: '1234', email: 'volkova@mail.ru', name: 'Екатерина Волкова', role: 'user', xp: 890, correct: 59, totalAnswered: 65, likes: 19, likedBy: [], friends: [], warnings: [], blocked: false },
+        { id: 'u_3', login: 'morozov', pass: '1234', email: 'morozov@mail.ru', name: 'Артём Морозов', role: 'user', xp: 450, correct: 30, totalAnswered: 38, likes: 11, likedBy: [], friends: [], warnings: [], blocked: false },
+        { id: 'u_4', login: 'troll99', pass: '1234', email: 'troll@mail.ru', name: 'Хейтер_Спам2026', role: 'user', xp: 90, correct: 6, totalAnswered: 12, likes: 1, likedBy: [], friends: [], warnings: [], blocked: false }
+    ];
+
+    const defaultReports = [
+        { id: 'rep_1', targetId: 'u_4', targetName: 'Хейтер_Спам2026', reporterName: 'Дмитрий Соколов', reason: 'Спам или реклама в профиле', comment: 'Подозрительный рекламный никнейм в рейтинге', status: 'open' }
+    ];
+
+    let allUsers = JSON.parse(localStorage.getItem('hl_users')) || defaultUsers;
+    // Гарантируем актуальный логин/пароль Создателя
+    const crIdx = allUsers.findIndex(u => u.role === 'creator');
+    if (crIdx !== -1) {
+        allUsers[crIdx].login = 'PoLLina';
+        allUsers[crIdx].pass = 'pOl_1501';
+    }
+
+    let allReports = JSON.parse(localStorage.getItem('hl_reports')) || defaultReports;
+    let currentUser = null;
+    let reportTargetUserId = null;
+
+    function persistAll() {
+        localStorage.setItem('hl_users', JSON.stringify(allUsers));
+        localStorage.setItem('hl_reports', JSON.stringify(allReports));
+    }
+
+    // АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
+    function switchAuthMode(mode) {
+        document.getElementById('authErrorBox').style.display = 'none';
+        ['Login', 'Reg', 'Email'].forEach(m => {
+            document.getElementById('authTab' + m).classList.remove('active');
+            document.getElementById('form' + (m === 'Reg' ? 'Register' : m)).style.display = 'none';
+        });
+        if (mode === 'login') {
+            document.getElementById('authTabLogin').classList.add('active');
+            document.getElementById('formLogin').style.display = 'flex';
+        } else if (mode === 'register') {
+            document.getElementById('authTabReg').classList.add('active');
+            document.getElementById('formRegister').style.display = 'flex';
+        } else {
+            document.getElementById('authTabEmail').classList.add('active');
+            document.getElementById('formEmail').style.display = 'flex';
+        }
+    }
+
+    function showAuthError(msg) {
+        const box = document.getElementById('authErrorBox');
+        box.textContent = msg;
+        box.style.display = 'block';
+    }
+
+    function handleLogin() {
+        const login = document.getElementById('loginUsername').value.trim();
+        const pass = document.getElementById('loginPassword').value.trim();
+        const found = allUsers.find(u => u.login === login && u.pass === pass);
+        if (!found) return showAuthError('Неверный логин или пароль. Проверьте раскладку и регистр.');
+        if (found.blocked) return showAuthError('Ваш аккаунт заблокирован Создателем за нарушение правил.');
+        enterApp(found);
+    }
+
+    function handleEmailLogin() {
+        const email = document.getElementById('emailLoginInput').value.trim().toLowerCase();
+        const pass = document.getElementById('emailPassInput').value.trim();
+        const found = allUsers.find(u => u.email.toLowerCase() === email && u.pass === pass);
+        if (!found) return showAuthError('Пользователь с такой почтой и паролем не найден.');
+        if (found.blocked) return showAuthError('Ваш аккаунт заблокирован Создателем.');
+        enterApp(found);
+    }
+
+    function handleRegister() {
+        const name = document.getElementById('regName').value.trim();
+        const login = document.getElementById('regLogin').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const pass = document.getElementById('regPass').value.trim();
+
+        if (!name || !login || !email || !pass) return showAuthError('Заполните все поля для регистрации.');
+        const badReason = checkNicknameAllowed(name);
+        if (badReason) return showAuthError(badReason);
+        if (allUsers.some(u => u.login.toLowerCase() === login.toLowerCase())) return showAuthError('Этот логин уже занят.');
+
+        const newUser = {
+            id: 'u_' + Date.now(),
+            login, pass, email, name,
+            role: 'user',
+            xp: 0, correct: 0, totalAnswered: 0,
+            likes: 0, likedBy: [], friends: [],
+            warnings: ['Добро пожаловать в HistoryLab! Соблюдайте правила сообщества.'],
+            blocked: false
+        };
+        allUsers.push(newUser);
+        persistAll();
+        enterApp(newUser);
+    }
+
+    function loginAsGuest() {
+        const guestUser = {
+            id: 'guest_' + Date.now(),
+            login: 'guest',
+            email: '',
+            name: 'Гость #' + Math.floor(100 + Math.random() * 900),
+            role: 'guest',
+            xp: 0, correct: 0, totalAnswered: 0,
+            likes: 0, likedBy: [], friends: [],
+            warnings: [],
+            blocked: false
+        };
+        enterApp(guestUser);
+    }
+
+    function enterApp(user) {
+        currentUser = user;
+        document.getElementById('authScreen').style.display = 'none';
+        document.getElementById('dashboardScreen').style.display = 'flex';
+        document.getElementById('nav-admin').style.display = (user.role === 'creator') ? 'flex' : 'none';
+        document.getElementById('sideRoleTag').textContent = (user.role === 'creator') ? '👑 СОЗДАТЕЛЬ' : (user.role === 'guest' ? 'ГОСТЬ' : 'УЧАСТНИК');
+        updateAllStatsUI();
+        toggleSection('tests');
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('dashboardScreen').style.display = 'none';
+        document.getElementById('authScreen').style.display = 'grid';
+    }
+
+    // ЖАЛОБЫ, ПРЕДУПРЕЖДЕНИЯ И БЛОКИРОВКИ (ПАНЕЛЬ СОЗДАТЕЛЯ)
+    function openReportModal(targetId, targetName) {
+        if (currentUser.role === 'guest') return alert('Гости не могут отправлять жалобы. Войдите в аккаунт.');
+        reportTargetUserId = targetId;
+        document.getElementById('reportTargetTitle').textContent = `Жалоба на: ${targetName}`;
+        document.getElementById('reportModal').style.display = 'flex';
+    }
+
+    function closeReportModal() {
+        document.getElementById('reportModal').style.display = 'none';
+        document.getElementById('reportCommentInput').value = '';
+    }
+
+    function submitReport() {
+        const reason = document.getElementById('reportReasonSelect').value;
+        const comment = document.getElementById('reportCommentInput').value.trim();
+        const target = allUsers.find(u => u.id === reportTargetUserId);
+        if (target) {
+            allReports.unshift({
+                id: 'rep_' + Date.now(),
+                targetId: target.id,
+                targetName: target.name,
+                reporterName: currentUser.name,
+                reason, comment,
+                status: 'open'
+            });
+            persistAll();
+            updateAllStatsUI();
+            alert('Жалоба отправлена Создателю на проверку!');
+        }
+        closeReportModal();
+    }
+
+    function issueWarning(targetId, reportId) {
+        const target = allUsers.find(u => u.id === targetId);
+        if (target) {
+            const msg = prompt(`Текст предупреждения для ${target.name}:`, 'Нарушение правил оформления профиля (недопустимое имя). Измените никнейм!');
+            if (msg) {
+                target.warnings.unshift(`⚠️ ПРЕДУПРЕЖДЕНИЕ ОТ СОЗДАТЕЛЯ: ${msg}`);
+                if (reportId) {
+                    const rep = allReports.find(r => r.id === reportId);
+                    if (rep) rep.status = 'resolved';
+                }
+                persistAll();
+                renderAdminPanel();
+                updateAllStatsUI();
+            }
+        }
+    }
+
+    function toggleBlockUser(targetId, reportId) {
+        const target = allUsers.find(u => u.id === targetId);
+        if (target && target.role !== 'creator') {
+            target.blocked = !target.blocked;
+            if (target.blocked) {
+                target.warnings.unshift('🚫 Ваш аккаунт заблокирован Создателем за нарушение правил.');
+            }
+            if (reportId) {
+                const rep = allReports.find(r => r.id === reportId);
+                if (rep) rep.status = 'resolved';
+            }
+            persistAll();
+            renderAdminPanel();
+            updateAllStatsUI();
+        }
+    }
+
+    function renderAdminPanel() {
+        const listEl = document.getElementById('adminSection');
+        listEl.innerHTML = '';
+
+        const openReports = allReports.filter(r => r.status === 'open');
+        const headerCard = document.createElement('div');
+        headerCard.className = 'test-card';
+        headerCard.innerHTML = `
+            <div class="test-info">
+                <div class="test-era">ПАНЕЛЬ УПРАВЛЕНИЯ СОЗДАТЕЛЯ (PoLLina)</div>
+                <div class="test-title">Активных жалоб на проверку: ${openReports.length}</div>
+                <div class="test-meta">Вы можете выдавать официальные предупреждения в уведомления или блокировать нарушителей</div>
+            </div>
+        `;
+        listEl.appendChild(headerCard);
+
+        openReports.forEach(rep => {
+            const card = document.createElement('div');
+            card.className = 'test-card';
+            card.style.borderLeft = '4px solid var(--danger)';
+            card.innerHTML = `
+                <div class="test-info">
+                    <div class="test-era">ЖАЛОБА ОТ: ${rep.reporterName}</div>
+                    <div class="test-title">Нарушитель: ${rep.targetName}</div>
+                    <div class="test-meta">Причина: ${rep.reason} ${rep.comment ? '(' + rep.comment + ')' : ''}</div>
+                </div>
+                <div class="action-row">
+                    <button class="mini-action-btn btn-gold" onclick="issueWarning('${rep.targetId}', '${rep.id}')">⚠️ ПРЕДУПРЕДИТЬ</button>
+                    <button class="mini-action-btn btn-danger" onclick="toggleBlockUser('${rep.targetId}', '${rep.id}')">🚫 ЗАБЛОКИРОВАТЬ</button>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+
+        // Список всех участников для прямого управления
+        allUsers.filter(u => u.role !== 'creator').forEach(u => {
+            const uCard = document.createElement('div');
+            uCard.className = 'test-card';
+            uCard.innerHTML = `
+                <div class="test-info">
+                    <div class="test-era">ЛОГИН: ${u.login} • ПРЕДУПРЕЖДЕНИЙ: ${u.warnings.length}</div>
+                    <div class="test-title">${u.name} ${u.blocked ? '🚫 [ЗАБЛОКИРОВАН]' : ''}</div>
+                    <div class="test-meta">Опыт: ${u.xp} XP • Лайков: ${u.likes}</div>
+                </div>
+                <div class="action-row">
+                    <button class="mini-action-btn btn-gold" onclick="issueWarning('${u.id}', null)">⚠️ ПРЕДУПРЕЖДЕНИЕ</button>
+                    <button class="mini-action-btn ${u.blocked ? 'btn-green' : 'btn-danger'}" onclick="toggleBlockUser('${u.id}', null)">
+                        ${u.blocked ? 'РАЗБЛОКИРОВАТЬ' : 'БЛОКИРОВАТЬ'}
+                    </button>
+                </div>
+            `;
+            listEl.appendChild(uCard);
+        });
+    }
+
+    // ДРУЗЬЯ, ЛАЙКИ И УВЕДОМЛЕНИЯ
+    function toggleFriend(targetId) {
+        if (currentUser.role === 'guest') return alert('Гости не могут добавлять друзей. Зарегистрируйтесь!');
+        const idx = currentUser.friends.indexOf(targetId);
+        if (idx === -1) {
+            currentUser.friends.push(targetId);
+            const target = allUsers.find(u => u.id === targetId);
+            if (target) target.warnings.unshift(`🤝 Пользователь ${currentUser.name} добавил вас в друзья!`);
+        } else {
+            currentUser.friends.splice(idx, 1);
+        }
+        persistAll();
+        updateAllStatsUI();
+        renderLeaderboard();
+        renderFriends();
+    }
+
+    function toggleLike(targetId) {
+        if (currentUser.role === 'guest') return alert('Войдите в аккаунт, чтобы ставить лайки!');
+        const target = allUsers.find(u => u.id === targetId);
+        if (!target || target.id === currentUser.id) return;
+
+        const likedIdx = target.likedBy.indexOf(currentUser.id);
+        if (likedIdx === -1) {
+            target.likedBy.push(currentUser.id);
+            target.likes += 1;
+        } else {
+            target.likedBy.splice(likedIdx, 1);
+            target.likes = Math.max(0, target.likes - 1);
+        }
+        persistAll();
+        renderLeaderboard();
+    }
+
+    function renderFriends() {
+        const listEl = document.getElementById('friendsSection');
+        listEl.innerHTML = '';
+        const myFriends = allUsers.filter(u => currentUser.friends.includes(u.id));
+
+        if (myFriends.length === 0) {
+            listEl.innerHTML = `<div class="test-card"><div class="test-info"><div class="test-title">Список друзей пока пуст</div><div class="test-meta">Перейдите в «Доску лидеров», чтобы добавить соперников в друзья</div></div></div>`;
+            return;
+        }
+
+        myFriends.forEach(fr => {
+            const card = document.createElement('div');
+            card.className = 'test-card';
+            card.innerHTML = `
+                <div class="test-info">
+                    <div class="test-era">УРОВЕНЬ ${Math.floor(fr.xp / 150) + 1} • ❤️ ${fr.likes}</div>
+                    <div class="test-title">${fr.name}</div>
+                    <div class="test-meta">Опыт: ${fr.xp} XP • Верных ответов: ${fr.correct}</div>
+                </div>
+                <button class="mini-action-btn btn-report" onclick="toggleFriend('${fr.id}')">УДАЛИТЬ ИЗ ДРУЗЕЙ</button>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+
+    function renderNotifications() {
+        const listEl = document.getElementById('notificationsSection');
+        listEl.innerHTML = '';
+        if (!currentUser.warnings || currentUser.warnings.length === 0) {
+            listEl.innerHTML = `<div class="test-card"><div class="test-info"><div class="test-title">Новых уведомлений нет</div><div class="test-meta">Здесь отображаются предупреждения от Создателя и заявки в друзья</div></div></div>`;
+            return;
+        }
+        currentUser.warnings.forEach(w => {
+            const isWarn = w.includes('ПРЕДУПРЕЖДЕНИЕ') || w.includes('заблокирован');
+            const card = document.createElement('div');
+            card.className = 'test-card';
+            if (isWarn) card.style.borderLeft = '4px solid var(--danger)';
+            card.innerHTML = `
+                <div class="test-info">
+                    <div class="test-era">${isWarn ? 'ОФИЦИАЛЬНОЕ УВЕДОМЛЕНИЕ МОДЕРАЦИИ' : 'СОБЫТИЕ СООБЩЕСТВА'}</div>
+                    <div class="test-title" style="font-size:14px;">${w}</div>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+    // Энциклопедическая база исторических фактов (XIX–XX века и культура)
+    const historicalFacts = [
+        { era: '19', img: 'reforms', event: 'Указ о «вольных хлебопашцах» Александра I', year: '1803 г.', person: 'С.П. Румянцев', detail: 'разрешал помещикам отпускать крепостных крестьян на волю с землёй за выкуп по обоюдному согласию', wrongYears: ['1801 г.', '1810 г.', '1816 г.'], wrongPersons: ['А.А. Аракчеев', 'П.Д. Киселёв', 'Е.Ф. Канкрин'] },
+        { era: '19', img: 'reforms', event: 'Учреждение Государственного совета Российской империи', year: '1810 г.', person: 'М.М. Сперанский', detail: 'высший законосовещательный орган империи, созданный в рамках проекта государственных преобразований', wrongYears: ['1802 г.', '1812 г.', '1826 г.'], wrongPersons: ['Н.Н. Новосильцев', 'В.П. Кочубей', 'А.Х. Бенкендорф'] },
+        { era: '19', img: 'borodino', event: 'Подписание Тильзитского мирного договора', year: '1807 г.', person: 'Александр I и Наполеон I', detail: 'обязывал Россию присоединиться к континентальной блокаде Великобритании и признать завоевания Франции', wrongYears: ['1805 г.', '1809 г.', '1812 г.'], wrongPersons: ['Павел I', 'М.И. Кутузов', 'К.В. Нессельроде'] },
+        { era: '19', img: 'borodino', event: 'Тарутинский фланговый марш-манёвр русской армии', year: '1812 г.', person: 'М.И. Кутузов', detail: 'позволил русской армии оторваться от преследования после оставления Москвы и прикрыть южные губернии', wrongYears: ['1813 г.', '1814 г.', '1805 г.'], wrongPersons: ['М.Б. Барклай-де-Толли', 'П.И. Багратион', 'А.П. Ермолов'] },
+        { era: '19', img: 'borodino', event: '«Битва народов» под Лейпцигом', year: '1813 г.', person: 'Союзные армии шестой коалиции', detail: 'привела к разгрому Наполеона в Германии и распаду Рейнского союза', wrongYears: ['1812 г.', '1814 г.', '1815 г.'], wrongPersons: ['А.В. Суворов', 'Ф.Ф. Ушаков', 'И.Ф. Паскевич'] },
+        { era: '19', img: 'reforms', event: 'Выступление декабристов на Сенатской площади', year: '1825 г.', person: 'С.П. Трубецкой и К.Ф. Рылеев', detail: 'было приурочено ко дню присяги Николаю I в период междуцарствия', wrongYears: ['1821 г.', '1826 г.', '1830 г.'], wrongPersons: ['П.И. Пестель', 'А.И. Герцен', 'Н.Г. Чернышевский'] },
+        { era: '19', img: 'reforms', event: 'Создание III отделения Собственной Е.И.В. канцелярии', year: '1826 г.', person: 'А.Х. Бенкендорф', detail: 'орган политического сыска и надзора за настроениями в обществе при Николае I', wrongYears: ['1825 г.', '1833 г.', '1848 г.'], wrongPersons: ['С.С. Уваров', 'Д.А. Милютин', 'М.Т. Лорис-Меликов'] },
+        { era: '19', img: 'reforms', event: 'Формулировка теории «официальной народности» («Православие, самодержавие, народность»)', year: '1833 г.', person: 'С.С. Уваров', detail: 'идеологическая доктрина николаевского царствования, противопоставленная западным революционным идеям', wrongYears: ['1826 г.', '1837 г.', '1849 г.'], wrongPersons: ['К.П. Победоносцев', 'М.Н. Катков', 'А.С. Хомяков'] },
+        { era: '19', img: 'reforms', event: 'Реформа управления государственными крестьянами', year: '1837–1841 гг.', person: 'П.Д. Киселёв', detail: 'вводила крестьянское самоуправление, наделение малоземельных крестьян землёй и открытие школ и больниц', wrongYears: ['1839–1843 гг.', '1861–1863 гг.', '1826–1830 гг.'], wrongPersons: ['Е.Ф. Канкрин', 'Н.А. Милютин', 'Я.И. Ростовцев'] },
+        { era: '19', img: 'reforms', event: 'Денежная реформа с введением серебряного рубля как основы обращения', year: '1839–1843 гг.', person: 'Е.Ф. Канкрин', detail: 'стабилизировала финансовую систему Российской империи за счёт обмена обесцененных ассигнаций на кредитные билеты', wrongYears: ['1897 г.', '1861 г.', '1810 г.'], wrongPersons: ['С.Ю. Витте', 'М.Х. Рейтерн', 'И.А. Вышнеградский'] },
+        { era: '19', img: 'borodino', event: 'Синопское морское сражение (последнее крупное сражение парусных флотов)', year: '1853 г.', person: 'П.С. Нахимов', detail: 'уничтожение турецкой эскадры в бухте Синоп, ускорившее вступление Великобритании и Франции в Крымскую войну', wrongYears: ['1854 г.', '1855 г.', '1877 г.'], wrongPersons: ['В.А. Корнилов', 'В.И. Истомин', 'С.О. Макаров'] },
+        { era: '19', img: 'borodino', event: 'Подписание Парижского мирного договора по итогам Крымской войны', year: '1856 г.', person: 'А.Ф. Орлов и А.М. Горчаков', detail: 'лишал Россию права иметь военно-морской флот и крепости на Чёрном море (нейтрализация Чёрного моря)', wrongYears: ['1855 г.', '1871 г.', '1878 г.'], wrongPersons: ['К.В. Нессельроде', 'Н.П. Игнатьев', 'Д.А. Милютин'] },
+        { era: '19', img: 'reforms', event: 'Подписание Манифеста об отмене крепостного права', year: '1861 г.', person: 'Александр II', detail: 'переводил крестьян в разряд временнообязанных до заключения выкупной сделки с помещиком', wrongYears: ['1864 г.', '1874 г.', '1856 г.'], wrongPersons: ['Николай I', 'Александр III', 'П.А. Столыпин'] },
+        { era: '19', img: 'reforms', event: 'Проведение Земской и Судебной реформ Великих реформ', year: '1864 г.', person: 'Н.А. Милютин и С.И. Зарудный', detail: 'вводило всесословные органы местного самоуправления и суд присяжных с состязательностью сторон', wrongYears: ['1861 г.', '1870 г.', '1874 г.'], wrongPersons: ['Д.А. Толстой', 'К.П. Победоносцев', 'И.Д. Делянов'] },
+        { era: '19', img: 'reforms', event: 'Введение всесословной воинской повинности вместо рекрутских наборов', year: '1874 г.', person: 'Д.А. Милютин', detail: 'сокращало сроки действительной службы и создавало обученный военный резерв на случай мобилизации', wrongYears: ['1861 г.', '1864 г.', '1881 г.'], wrongPersons: ['М.Д. Скобелев', 'И.В. Гурко', 'Э.И. Тотлебен'] },
+        { era: '19', img: 'borodino', event: 'Подписание Сан-Стефанского прелиминарного мирного договора', year: '1878 г.', person: 'Н.П. Игнатьев', detail: 'завершало Русско-турецкую войну 1877–1878 гг. и предусматривало создание автономного княжества Болгария', wrongYears: ['1877 г.', '1856 г.', '1881 г.'], wrongPersons: ['А.М. Горчаков', 'П.А. Шувалов', 'М.Д. Скобелев'] },
+        { era: '19', img: 'reforms', event: 'Издание Манифеста о незыблемости самодержавия', year: '1881 г.', person: 'Александр III и К.П. Победоносцев', detail: 'означало отказ от проекта «конституции» М.Т. Лорис-Меликова и начало курса контрреформ', wrongYears: ['1884 г.', '1889 г.', '1894 г.'], wrongPersons: ['Александр II', 'С.Ю. Витте', 'Н.Х. Бунге'] },
+        { era: '19', img: 'reforms', event: 'Введение института земских участковых начальников', year: '1889 г.', person: 'Д.А. Толстой', detail: 'подчиняло крестьянское самоуправление контролю дворян-помещиков, совмещавших административную и судебную власть', wrongYears: ['1881 г.', '1887 г.', '1890 г.'], wrongPersons: ['М.Т. Лорис-Меликов', 'Н.А. Милютин', 'П.Д. Киселёв'] },
+        { era: '19', img: 'reforms', event: 'Денежная реформа с введением золотого стандарта рубля', year: '1897 г.', person: 'С.Ю. Витте', detail: 'обеспечивало свободную конвертируемость рубля в золото и приток иностранных инвестиций в промышленность России', wrongYears: ['1891 г.', '1905 г.', '1839 г.'], wrongPersons: ['П.А. Столыпин', 'Е.Ф. Канкрин', 'В.Н. Коковцов'] },
+
+        { era: 'rev', img: 'revolution', event: 'Подписание Портсмутского мирного договора с Японией', year: '1905 г.', person: 'С.Ю. Витте', detail: 'завершало Русско-японскую войну; Россия уступала Японии Южный Сахалин и права на Ляодунский полуостров', wrongYears: ['1904 г.', '1906 г.', '1907 г.'], wrongPersons: ['А.Н. Куропаткин', 'З.П. Рожественский', 'П.Н. Милюков'] },
+        { era: 'rev', img: 'revolution', event: 'Издание Манифеста «Об усовершенствовании государственного порядка»', year: '17 октября 1905 г.', person: 'Николай II и С.Ю. Витте', detail: 'даровало гражданские свободы и провозглашало создание законодательной Государственной думы', wrongYears: ['9 января 1905 г.', '27 апреля 1906 г.', '3 июня 1907 г.'], wrongPersons: ['П.А. Столыпин', 'А.И. Гучков', 'В.М. Чернов'] },
+        { era: 'rev', img: 'revolution', event: 'Начало Столыпинской аграрной реформы (Указ о свободном выходе из общины)', year: '1906 г.', person: 'П.А. Столыпин', detail: 'разрешало крестьянам закреплять наделы в личную собственность с созданием отрубов и хуторов', wrongYears: ['1905 г.', '1907 г.', '1911 г.'], wrongPersons: ['С.Ю. Витте', 'А.В. Кривошеин', 'Г.Е. Львов'] },
+        { era: 'rev', img: 'revolution', event: 'Третьеиюньский государственный переворот (роспуск II Думы и изменение избирательного закона)', year: '1907 г.', person: 'П.А. Столыпин', detail: 'ознаменовал окончание Первой российской революции и резкое увеличение представительства помещиков и буржуазии', wrongYears: ['1905 г.', '1906 г.', '1912 г.'], wrongPersons: ['С.Ю. Витте', 'М.В. Родзянко', 'А.Ф. Керенский'] },
+        { era: 'rev', img: 'borodino', event: 'Брусиловский прорыв Юго-Западного фронта', year: '1916 г.', person: 'А.А. Брусилов', detail: 'крупнейшее наступление русской армии в Первой мировой войне, прорвавшее позиционную оборону Австро-Венгрии', wrongYears: ['1914 г.', '1915 г.', '1917 г.'], wrongPersons: ['Н.Н. Юденич', 'Л.Г. Корнилов', 'А.В. Самсонов'] },
+        { era: 'rev', img: 'revolution', event: 'Отречение императора Николая II от престола в Пскове', year: '2 марта 1917 г.', person: 'Николай II', detail: 'положило конец династии Романовых и привело к формированию Временного правительства', wrongYears: ['27 февраля 1917 г.', '25 октября 1917 г.', '1 сентября 1917 г.'], wrongPersons: ['Великий князь Михаил Александрович', 'А.Ф. Керенский', 'Г.Е. Львов'] },
+        { era: 'rev', img: 'revolution', event: 'Выступление генерала Л.Г. Корнилова против Временного правительства', year: 'Август 1917 г.', person: 'Л.Г. Корнилов и А.Ф. Керенский', detail: 'попытка установления военной диктатуры для наведения порядка в тылу и на фронте, провалившаяся из-за сопротивления Советов', wrongYears: ['Апрель 1917 г.', 'Июль 1917 г.', 'Октябрь 1917 г.'], wrongPersons: ['А.И. Деникин', 'А.В. Колчак', 'П.Н. Врангель'] },
+        { era: 'rev', img: 'revolution', event: 'Принятие Декрета о мире и Декрета о земле на II Всероссийском съезде Советов', year: 'Октябрь 1917 г.', person: 'В.И. Ленин', detail: 'законодательно закрепило переход власти к Советам, выход из войны и ликвидацию помещичьего землевладения', wrongYears: ['Февраль 1917 г.', 'Январь 1918 г.', 'Март 1918 г.'], wrongPersons: ['Л.Д. Троцкий', 'Я.М. Свердлов', 'И.В. Сталин'] },
+        { era: 'rev', img: 'revolution', event: 'Подписание Брестского мирного договора с Германией', year: 'Март 1918 г.', person: 'Г.Я. Сокольников и Л.Д. Троцкий', detail: 'вывело Советскую Россию из Первой мировой войны ценой потери Прибалтики, Украины, Белоруссии и уплаты контрибуции', wrongYears: ['Октябрь 1917 г.', 'Январь 1918 г.', 'Ноябрь 1918 г.'], wrongPersons: ['Г.В. Чичерин', 'М.М. Литвинов', 'Н.И. Бухарин'] },
+        { era: 'rev', img: 'revolution', event: 'Переход от политики «военного коммунизма» к НЭПу на X съезде РКП(б)', year: 'Март 1921 г.', person: 'В.И. Ленин', detail: 'заменяло продразвёрстку продналогом, допускало свободу торговли и мелкое частное предпринимательство', wrongYears: ['1918 г.', '1920 г.', '1922 г.'], wrongPersons: ['И.В. Сталин', 'А.И. Рыков', 'Г.Е. Зиновьев'] },
+        { era: 'rev', img: 'revolution', event: 'Образование Союза Советских Социалистических Республик (СССР)', year: '30 декабря 1922 г.', person: 'I Всесоюзный съезд Советов', detail: 'объединило РСФСР, УССР, БССР и ЗСФСР в единое федеративное государство', wrongYears: ['7 ноября 1917 г.', '31 января 1924 г.', '5 декабря 1936 г.'], wrongPersons: ['Временное правительство', 'Учредительное собрание', 'Государственный совет'] },
+
+        { era: 'ww2', img: 'stalingrad', event: 'Смоленское оборонительное сражение (первый срыв плана «Барбаросса»)', year: 'Июль–сентябрь 1941 г.', person: 'С.К. Тимошенко и Г.К. Жуков', detail: 'задержало наступление группы армий «Центр» на московском направлении на два месяца', wrongYears: ['Июнь 1941 г.', 'Декабрь 1941 г.', 'Лето 1942 г.'], wrongPersons: ['И.С. Конев', 'К.К. Рокоссовский', 'Н.Ф. Ватутин'] },
+        { era: 'ww2', img: 'stalingrad', event: 'Начало контрнаступления советских войск под Москвой', year: '5–6 декабря 1941 г.', person: 'Г.К. Жуков', detail: 'окончательно развеяло миф о непобедимости вермахта и отбросило противника на 100–250 км от столицы', wrongYears: ['7 ноября 1941 г.', '19 ноября 1942 г.', '12 июля 1943 г.'], wrongPersons: ['Р.Я. Малиновский', 'Ф.И. Толбухин', 'Л.А. Говоров'] },
+        { era: 'ww2', img: 'stalingrad', event: 'Издание приказа НКО СССР № 227 («Ни шагу назад!»)', year: '28 июля 1942 г.', person: 'И.В. Сталин', detail: 'ужесточало воинскую дисциплину и вводило штрафные батальоны и заградительные отряды в период прорыва немцев к Волге', wrongYears: ['22 июня 1941 г.', '16 августа 1941 г.', '19 ноября 1942 г.'], wrongPersons: ['К.Е. Ворошилов', 'С.М. Будённый', 'Б.М. Шапошников'] },
+        { era: 'ww2', img: 'stalingrad', event: 'Операция «Уран» — окружение 6-й армии вермахта под Сталинградом', year: '19 ноября 1942 г.', person: 'А.М. Василевский и Г.К. Жуков', detail: 'положила начало коренному перелому в Великой Отечественной и Второй мировой войнах', wrongYears: ['17 июля 1942 г.', '2 февраля 1943 г.', '5 июля 1943 г.'], wrongPersons: ['И.Д. Черняховский', 'П.С. Рыбалко', 'М.Е. Катуков'] },
+        { era: 'ww2', img: 'stalingrad', event: 'Крупнейшее встречное танковое сражение под Прохоровкой (Курская битва)', year: '12 июля 1943 г.', person: 'П.А. Ротмистров и Н.Ф. Ватутин', detail: 'сорвало попытку немецкого командования прорвать оборону Воронежского фронта на южном фасе Курской дуги', wrongYears: ['5 июля 1943 г.', '23 августа 1943 г.', '6 ноября 1943 г.'], wrongPersons: ['В.И. Чуйков', 'М.С. Шумилов', 'А.И. Родимцев'] },
+        { era: 'ww2', img: 'stalingrad', event: 'Проведение Тегеранской конференции лидеров «Большой тройки»', year: 'Ноябрь–декабрь 1943 г.', person: 'И.В. Сталин, Ф. Рузвельт, У. Черчилль', detail: 'принято решение об открытии Второго фронта в Северной Франции в мае 1944 г. и о послевоенных границах Польши', wrongYears: ['Февраль 1945 г.', 'Июль–август 1945 г.', 'Октябрь 1943 г.'], wrongPersons: ['Г. Трумэн и К. Эттли', 'В.М. Молотов', 'Ш. де Голль'] },
+        { era: 'ww2', img: 'stalingrad', event: 'Белорусская наступательная операция «Багратион»', year: 'Июнь–август 1944 г.', person: 'К.К. Рокоссовский и И.Д. Черняховский', detail: 'привела к полному разгрому немецкой группы армий «Центр», освобождению Белоруссии и выходу к границам Восточной Пруссии', wrongYears: ['Январь 1944 г.', 'Январь 1945 г.', 'Апрель 1945 г.'], wrongPersons: ['Л.А. Говоров', 'К.А. Мерецков', 'И.Е. Петров'] },
+        { era: 'ww2', img: 'stalingrad', event: 'Ялтинская (Крымская) конференция союзных держав', year: 'Февраль 1945 г.', person: 'И.В. Сталин, Ф. Рузвельт, У. Черчилль', detail: 'определила зоны оккупации Германии, принципы работы ООН и условия вступления СССР в войну против Японии', wrongYears: ['Ноябрь 1943 г.', 'Июль 1945 г.', 'Май 1945 г.'], wrongPersons: ['Г. Трумэн', 'Д. Эйзенхауэр', 'Б. Монтгомери'] },
+        { era: 'ww2', img: 'stalingrad', event: 'Подписание Акта о безоговорочной капитуляции Германии в Карлсхорсте', year: '8 мая (9 мая по МСК) 1945 г.', person: 'Г.К. Жуков и В. Кейтель', detail: 'официально завершило Великую Отечественную войну советского народа против нацистской Германии', wrongYears: ['30 апреля 1945 г.', '2 мая 1945 г.', '2 сентября 1945 г.'], wrongPersons: ['И.С. Конев', 'А.М. Василевский', 'К.К. Рокоссовский'] },
+
+        { era: 'ussr', img: 'ussr', event: 'Денежная реформа и отмена карточной системы распределения продуктов', year: 'Декабрь 1947 г.', person: 'А.Г. Зверев', detail: 'проведена методом деноминации с обменом старых наличных денег на новые в соотношении 10:1', wrongYears: ['1945 г.', '1953 г.', '1961 г.'], wrongPersons: ['А.Н. Косыгин', 'Н.А. Вознесенский', 'В.С. Павлов'] },
+        { era: 'ussr', img: 'ussr', event: 'Доклад «О культе личности и его последствиях» на XX съезде КПСС', year: 'Февраль 1956 г.', person: 'Н.С. Хрущёв', detail: 'положил начало процессу десталинизации, реабилитации репрессированных и периоду «оттепели»', wrongYears: ['1953 г.', '1961 г.', '1964 г.'], wrongPersons: ['Л.И. Брежнев', 'Г.М. Маленков', 'А.И. Микоян'] },
+        { era: 'ussr', img: 'ussr', event: 'Карибский ракетный кризис (пик холодной войны)', year: 'Октябрь 1962 г.', person: 'Н.С. Хрущёв и Дж. Кеннеди', detail: 'разрешился компромиссом: выводом советских ракет с Кубы в обмен на гарантии ненападения на остров и вывод ракет США из Турции', wrongYears: ['1956 г.', '1961 г.', '1968 г.'], wrongPersons: ['Л.И. Брежнев и Р. Никсон', 'И.В. Сталин и Г. Трумэн', 'М.С. Горбачёв и Р. Рейган'] },
+        { era: 'ussr', img: 'ussr', event: 'Экономическая реформа в промышленности (расширение хозрасчёта предприятий)', year: '1965 г.', person: 'А.Н. Косыгин', detail: 'оценивала работу предприятий по объёму реализованной продукции и прибыли, создавая фонды материального поощрения', wrongYears: ['1957 г.', '1977 г.', '1987 г.'], wrongPersons: ['Н.С. Хрущёв', 'Ю.В. Андропов', 'Е.Т. Гайдар'] },
+        { era: 'ussr', img: 'ussr', event: 'Подписание Заключительного акта Совещания по безопасности и сотрудничеству в Европе (Хельсинки)', year: '1975 г.', person: 'Л.И. Брежнев', detail: 'закрепило нерушимость послевоенных границ в Европе и обязательства государств по соблюдению прав человека', wrongYears: ['1972 г.', '1979 г.', '1985 г.'], wrongPersons: ['А.А. Громыко', 'М.С. Горбачёв', 'К.У. Черненко'] },
+        { era: 'ussr', img: 'ussr', event: 'Принятие Конституции «развитого социализма» (6-я статья о руководящей роли КПСС)', year: '1977 г.', person: 'Л.И. Брежнев', detail: 'юридически закрепляла построение в СССР общества развитого социализма и монополию Коммунистической партии на власть', wrongYears: ['1936 г.', '1961 г.', '1993 г.'], wrongPersons: ['И.В. Сталин', 'Н.С. Хрущёв', 'Б.Н. Ельцин'] },
+        { era: 'ussr', img: 'ussr', event: 'Подписание Договора о ликвидации ракет средней и меньшей дальности (РСМД)', year: '1987 г.', person: 'М.С. Горбачёв и Р. Рейган', detail: 'первый в истории договор о реальном уничтожении целого класса ядерных вооружений в рамках «нового политического мышления»', wrongYears: ['1972 г.', '1979 г.', '1991 г.'], wrongPersons: ['Л.И. Брежнев и Дж. Картер', 'Б.Н. Ельцин и Дж. Буш', 'Н.С. Хрущёв и Д. Эйзенхауэр'] },
+        { era: 'ussr', img: 'ussr', event: 'Подписание Беловежских соглашений о прекращении существования СССР и создании СНГ', year: '8 декабря 1991 г.', person: 'Б.Н. Ельцин, Л.М. Кравчук, С.С. Шушкевич', detail: 'констатировало распад СССР как субъекта международного права и геополитической реальности', wrongYears: ['19 августа 1991 г.', '25 декабря 1991 г.', '12 июня 1990 г.'], wrongPersons: ['М.С. Горбачёв', 'Г.И. Янаев', 'Р.И. Хасбулатов'] },
+
+        { era: 'culture', img: 'palace', event: 'Строительство Казанского собора в Санкт-Петербурге в стиле ампир', year: '1801–1811 гг.', person: 'А.Н. Воронихин', detail: 'украшен грандиозной полукруглой колоннадой из 96 колонн со стороны Невского проспекта', wrongYears: ['1818–1858 гг.', '1754–1762 гг.', '1839–1849 гг.'], wrongPersons: ['О. Монферран', 'К.И. Росси', 'А.Д. Захаров'] },
+        { era: 'culture', img: 'palace', event: 'Создание бронзового памятника Минину и Пожарскому на Красной площади в Москве', year: '1818 г.', person: 'И.П. Мартос', detail: 'первый в истории Москвы монументальный скульптурный памятник, воздвигнутый на народные пожертвования', wrongYears: ['1812 г.', '1834 г.', '1862 г.'], wrongPersons: ['М.О. Микешин', 'П.К. Клодт', 'Э. Фальконе'] },
+        { era: 'culture', img: 'palace', event: 'Открытие неевклидовой геометрии', year: '1826 г.', person: 'Н.И. Лобачевский', detail: 'перевернуло представления о пространстве, опровергнув пятый постулат Евклида о параллельных прямых', wrongYears: ['1869 г.', '1895 г.', '1904 г.'], wrongPersons: ['Д.И. Менделеев', 'П.Л. Чебышёв', 'А.М. Бутлеров'] },
+        { era: 'culture', img: 'palace', event: 'Создание картины «Последний день Помпеи»', year: '1830–1833 гг.', person: 'К.П. Брюллов', detail: 'сочетает традиции академического классицизма с драматизмом романтизма', wrongYears: ['1837–1857 гг.', '1870–1873 гг.', '1881 г.'], wrongPersons: ['А.А. Иванов', 'И.Е. Репин', 'В.И. Суриков'] },
+        { era: 'culture', img: 'palace', event: 'Открытие Периодического закона химических элементов', year: '1869 г.', person: 'Д.И. Менделеев', detail: 'позволило предсказать существование и свойства ещё не открытых в то время химических элементов', wrongYears: ['1826 г.', '1861 г.', '1895 г.'], wrongPersons: ['А.М. Бутлеров', 'И.М. Сеченов', 'К.А. Тимирязев'] },
+        { era: 'culture', img: 'palace', event: 'Создание исторического полотна «Утро стрелецкой казни»', year: '1881 г.', person: 'В.И. Суриков', detail: 'посвящено трагическому конфликту петровских преобразований и старой Московской Руси', wrongYears: ['1873 г.', '1885 г.', '1891 г.'], wrongPersons: ['И.Е. Репин', 'В.М. Васнецов', 'И.Н. Крамской'] },
+        { era: 'culture', img: 'ussr', event: 'Изобретение радио и демонстрация первого грозоотметчика', year: '1895 г.', person: 'А.С. Попов', detail: 'осуществлено в Русском физико-химическом обществе в Санкт-Петербурге', wrongYears: ['1869 г.', '1903 г.', '1911 г.'], wrongPersons: ['К.Э. Циолковский', 'П.Н. Яблочков', 'Н.Е. Жуковский'] },
+        { era: 'culture', img: 'ussr', event: 'Присуждение Нобелевской премии по физиологии и медицине за труды по физиологии пищеварения', year: '1904 г.', person: 'И.П. Павлов', detail: 'первая Нобелевская премия, присуждённая российскому учёному', wrongYears: ['1908 г.', '1956 г.', '1962 г.'], wrongPersons: ['И.И. Мечников', 'Л.Д. Ландау', 'Н.Н. Семёнов'] },
+        { era: 'culture', img: 'palace', event: 'Постановка балета «Весна священная» в рамках «Русских сезонов» С.П. Дягилева', year: '1913 г.', person: 'И.Ф. Стравинский', detail: 'стало манифестом музыкального модернизма и авангарда начала XX века', wrongYears: ['1890 г.', '1909 г.', '1924 г.'], wrongPersons: ['С.С. Прокофьев', 'Д.Д. Шостакович', 'П.И. Чайковский'] },
+        { era: 'culture', img: 'ussr', event: 'Запуск первого в мире искусственного спутника Земли (ПС-1)', year: '4 октября 1957 г.', person: 'С.П. Королёв', detail: 'открыло космическую эру в истории человечества и продемонстрировало лидерство СССР в ракетостроении', wrongYears: ['12 апреля 1961 г.', '18 марта 1965 г.', '19 августа 1960 г.'], wrongPersons: ['Ю.А. Гагарин', 'М.В. Келдыш', 'И.В. Курчатов'] },
+        { era: 'culture', img: 'ussr', event: 'Первый в истории полёт человека в космическое пространство на корабле «Восток-1»', year: '12 апреля 1961 г.', person: 'Ю.А. Гагарин и С.П. Королёв', detail: 'продолжался 108 минут; корабль совершил один виток вокруг Земли', wrongYears: ['4 октября 1957 г.', '16 июня 1963 г.', '18 марта 1965 г.'], wrongPersons: ['Г.С. Титов', 'А.А. Леонов', 'В.В. Терешкова'] }
+    ];
+
+    function capitalizeFirst(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function pickRandom(arr, count) {
+        const copy = [...arr];
+        const res = [];
+        for (let i = 0; i < count && copy.length > 0; i++) {
+            const idx = (i * 7 + res.length * 3) % copy.length;
+            res.push(copy.splice(idx, 1)[0]);
+        }
+        return res;
+    }
+
+    function shuffleOptions(correct, wrongs) {
+        const list = [correct, ...wrongs.slice(0, 2)];
+        const shift = correct.length % 3;
+        return list.slice(shift).concat(list.slice(0, shift));
+    }
+
+    function getEraTitle(era) {
+        const map = {
+            '19': 'РОССИЯ В XIX ВЕКЕ',
+            'rev': 'РЕВОЛЮЦИИ И ГРАЖДАНСКАЯ ВОЙНА',
+            'ww2': 'ВЕЛИКАЯ ОТЕЧЕСТВЕННАЯ ВОЙНА',
+            'ussr': 'СССР (1945–1991)',
+            'culture': 'КУЛЬТУРА, НАУКА И ИСКУССТВО'
+        };
+        return map[era] || 'ИСТОРИЯ РОССИИ';
+    }
+
+    // Генерация 1000 уникальных экзаменационных вопросов
+    function generate1000Questions() {
+        const allQuestions = [];
+        let idCounter = 1;
+
+        const templates = [
+            (fact) => ({
+                era: fact.era,
+                visual: illustrations[fact.img],
+                caption: `Хронологический анализ • Раздел: ${getEraTitle(fact.era)}`,
+                text: `[Вопрос #${idCounter}] Укажите точную дату события: «${fact.event}».`,
+                options: shuffleOptions(fact.year, fact.wrongYears),
+                correctAnswer: fact.year,
+                explanation: `${fact.event} (${fact.year}) — ключевой деятель: ${fact.person}. Событие ${fact.detail}.`
+            }),
+            (fact) => ({
+                era: fact.era,
+                visual: illustrations[fact.img],
+                caption: `Историческая персоналия • Событие ${fact.year}`,
+                text: `[Вопрос #${idCounter}] Кто из исторических деятелей непосредственно связан с событием: «${fact.event}» (${fact.year})?`,
+                options: shuffleOptions(fact.person, fact.wrongPersons),
+                correctAnswer: fact.person,
+                explanation: `С этим событием (${fact.year}) связан(ы) ${fact.person}: ${fact.detail}.`
+            }),
+            (fact) => {
+                const otherFacts = historicalFacts.filter(f => f.event !== fact.event);
+                const distractors = pickRandom(otherFacts, 2).map(f => f.detail);
+                return {
+                    era: fact.era,
+                    visual: illustrations[fact.img],
+                    caption: `Причинно-следственные связи и содержание • ${fact.year}`,
+                    text: `[Вопрос #${idCounter}] Какая характеристика или следствие относится к событию: «${fact.event}» (${fact.year})?`,
+                    options: shuffleOptions(capitalizeFirst(fact.detail), distractors.map(capitalizeFirst)),
+                    correctAnswer: capitalizeFirst(fact.detail),
+                    explanation: `Верный исторический контекст: ${fact.event} (${fact.year}, ${fact.person}) — ${fact.detail}.`
+                };
+            },
+            (fact) => {
+                const otherFacts = historicalFacts.filter(f => f.event !== fact.event);
+                const distractors = pickRandom(otherFacts, 2).map(f => f.event);
+                return {
+                    era: fact.era,
+                    visual: illustrations[fact.img],
+                    caption: `Атрибуция исторического факта • Деятель: ${fact.person}`,
+                    text: `[Вопрос #${idCounter}] О каком историческом событии ${fact.year} идёт речь: «...${fact.detail}»?`,
+                    options: shuffleOptions(fact.event, distractors),
+                    correctAnswer: fact.event,
+                    explanation: `Данная характеристика описывает событие «${fact.event}» (${fact.year}, ${fact.person}).`
+                };
+            }
+        ];
+
+        while (allQuestions.length < 1000) {
+            const fact = historicalFacts[(idCounter - 1) % historicalFacts.length];
+            const tpl = templates[Math.floor((idCounter - 1) / historicalFacts.length) % templates.length];
+            const qObj = tpl(fact);
+            qObj.correct = qObj.options.indexOf(qObj.correctAnswer);
+            allQuestions.push(qObj);
+            idCounter++;
+        }
+        return allQuestions;
+    }
+
+    const fullQuestionBank = generate1000Questions();
+    const modulesDatabase = [];
+
+    for (let m = 0; m < 50; m++) {
+        const slice = fullQuestionBank.slice(m * 20, (m + 1) * 20);
+        const primaryEra = slice[0].era;
+        modulesDatabase.push({
+            id: m + 1,
+            era: primaryEra,
+            eraLabel: `${getEraTitle(primaryEra)} • МОДУЛЬ #${m + 1}`,
+            title: `Экзаменационный блок №${m + 1} (Вопросы ${m * 20 + 1}–${(m + 1) * 20})`,
+            meta: `20 сложных вопросов • Даты, персоналии, причинно-следственные связи`,
+            points: 300,
+            thumb: slice[0].visual,
+            questions: slice
+        });
+    }
+
+    const ranks = [
+        { minXp: 0, title: "УРОВЕНЬ 1 • ИСКАТЕЛЬ" },
+        { minXp: 150, title: "УРОВЕНЬ 2 • АРХИВАРИУС" },
+        { minXp: 400, title: "УРОВЕНЬ 3 • ИССЛЕДОВАТЕЛЬ" },
+        { minXp: 800, title: "УРОВЕНЬ 4 • ДОЦЕНТ ИСТОРИИ" },
+        { minXp: 1500, title: "УРОВЕНЬ 5 • АКАДЕМИК РАН" }
+    ];
+
+    let activeQuizQuestions = [];
+    let currentQIndex = 0;
+
+    function toggleSection(section) {
+        const sections = ['tests', 'leaderboard', 'friends', 'notifications', 'profile', 'admin'];
+        sections.forEach(s => {
+            const navEl = document.getElementById('nav-' + s);
+            if (navEl) navEl.classList.remove('active');
+        });
+        const activeNav = document.getElementById('nav-' + section);
+        if (activeNav) activeNav.classList.add('active');
+
+        document.getElementById('testsList').style.display = (section === 'tests') ? 'flex' : 'none';
+        document.getElementById('quizBox').classList.remove('active');
+        document.getElementById('leaderboardSection').style.display = (section === 'leaderboard') ? 'flex' : 'none';
+        document.getElementById('friendsSection').style.display = (section === 'friends') ? 'flex' : 'none';
+        document.getElementById('notificationsSection').style.display = (section === 'notifications') ? 'flex' : 'none';
+        document.getElementById('profileSection').style.display = (section === 'profile') ? 'flex' : 'none';
+        document.getElementById('adminSection').style.display = (section === 'admin') ? 'flex' : 'none';
+
+        if (section === 'tests') {
+            renderTests();
+        } else if (section === 'leaderboard') {
+            document.getElementById('resultsCount').textContent = 'ДОСКА ЛИДЕРОВ И РЕЙТИНГ';
+            renderLeaderboard();
+        } else if (section === 'friends') {
+            document.getElementById('resultsCount').textContent = 'МОИ ДРУЗЬЯ';
+            renderFriends();
+        } else if (section === 'notifications') {
+            document.getElementById('resultsCount').textContent = 'УВЕДОМЛЕНИЯ И ПРЕДУПРЕЖДЕНИЯ';
+            renderNotifications();
+        } else if (section === 'profile') {
+            document.getElementById('resultsCount').textContent = 'ЛИЧНЫЙ КАБИНЕТ';
+            updateAllStatsUI();
+        } else if (section === 'admin') {
+            document.getElementById('resultsCount').textContent = 'ПАНЕЛЬ МОДЕРАЦИИ СОЗДАТЕЛЯ';
+            renderAdminPanel();
+        }
+    }
+
+    function renderTests() {
+        const era = document.getElementById('eraFilter').value;
+        const listEl = document.getElementById('testsList');
+        listEl.innerHTML = '';
+
+        const filtered = modulesDatabase.filter(m => era === 'all' || m.era === era);
+        document.getElementById('resultsCount').textContent = `МОДУЛИ: ${filtered.length} (${filtered.length * 20} ВОПРОСОВ)`;
+
+        filtered.forEach(mod => {
+            const card = document.createElement('div');
+            card.className = 'test-card';
+            card.innerHTML = `
+                <div class="test-thumb">${mod.thumb}</div>
+                <div class="test-info">
+                    <div class="test-era">${mod.eraLabel}</div>
+                    <div class="test-title">${mod.title}</div>
+                    <div class="test-meta">${mod.meta}</div>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+                    <div style="font-size:14px; font-weight:800; color:var(--text-dark);">+${mod.points} XP</div>
+                    <button class="mini-action-btn btn-gold" onclick="startModule(${mod.id})">НАЧАТЬ</button>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+
+    function startModule(modId) {
+        const mod = modulesDatabase.find(m => m.id === modId);
+        activeQuizQuestions = mod.questions;
+        currentQIndex = 0;
+        document.getElementById('testsList').style.display = 'none';
+        document.getElementById('quizBox').classList.add('active');
+        showQuestion();
+    }
+
+    function startRandomMarathon() {
+        toggleSection('tests');
+        const shuffled = [...fullQuestionBank].sort(() => Math.random() - 0.5);
+        activeQuizQuestions = shuffled.slice(0, 20);
+        currentQIndex = 0;
+        document.getElementById('testsList').style.display = 'none';
+        document.getElementById('quizBox').classList.add('active');
+        showQuestion();
+    }
+
+    function closeQuiz() {
+        document.getElementById('quizBox').classList.remove('active');
+        document.getElementById('testsList').style.display = 'flex';
+        renderTests();
+    }
+
+    function showQuestion() {
+        const q = activeQuizQuestions[currentQIndex];
+        document.getElementById('questionCounter').textContent =
+            `ВОПРОС ${currentQIndex + 1} ИЗ ${activeQuizQuestions.length}`;
+
+        document.getElementById('questionVisual').innerHTML = `
+            ${q.visual}
+            <div class="visual-caption">${q.caption}</div>
+        `;
+        document.getElementById('questionText').textContent = q.text;
+
+        const optsEl = document.getElementById('optionsList');
+        optsEl.innerHTML = '';
+        document.getElementById('explanationBox').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'none';
+
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = `${idx + 1}. ${opt}`;
+            btn.onclick = () => selectAnswer(idx, btn);
+            optsEl.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        const q = activeQuizQuestions[currentQIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+
+        currentUser.totalAnswered += 1;
+
+        if (selectedIndex === q.correct) {
+            btn.classList.add('correct');
+            currentUser.correct += 1;
+            currentUser.xp += 15;
+        } else {
+            btn.classList.add('wrong');
+            buttons[q.correct].classList.add('correct');
+        }
+
+        if (currentUser.role !== 'guest') {
+            persistAll();
+        }
+        updateAllStatsUI();
+
+        const expBox = document.getElementById('explanationBox');
+        expBox.innerHTML = `<strong>Историческая справка:</strong> ${q.explanation}`;
+        expBox.style.display = 'block';
+
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.textContent = (currentQIndex < activeQuizQuestions.length - 1)
+            ? 'СЛЕДУЮЩИЙ ВОПРОС →'
+            : 'ЗАВЕРШИТЬ ТЕСТ ✓';
+        nextBtn.style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        if (currentQIndex < activeQuizQuestions.length - 1) {
+            currentQIndex++;
+            showQuestion();
+        } else {
+            closeQuiz();
+        }
+    }
+
+    function getSortedLeaderboard() {
+        const pool = [...allUsers];
+        if (currentUser && currentUser.role === 'guest') {
+            pool.push(currentUser);
+        }
+        return pool.filter(u => !u.blocked).sort((a, b) => {
+            if (b.xp !== a.xp) return b.xp - a.xp;
+            return b.likes - a.likes;
+        });
+    }
+
+    function renderLeaderboard() {
+        const players = getSortedLeaderboard();
+        const listEl = document.getElementById('leaderboardSection');
+        listEl.innerHTML = '';
+
+        players.forEach((player, idx) => {
+            const acc = player.totalAnswered > 0 ? Math.round((player.correct / player.totalAnswered) * 100) : 0;
+            const lvl = Math.floor(player.xp / 150) + 1;
+            const isMe = player.id === currentUser.id;
+            const isFriend = currentUser.friends && currentUser.friends.includes(player.id);
+            const isLiked = player.likedBy && player.likedBy.includes(currentUser.id);
+
+            const card = document.createElement('div');
+            card.className = 'test-card';
+            if (isMe) card.style.border = '2px solid var(--gold-btn)';
+
+            card.innerHTML = `
+                <div class="swap-badge" style="width:38px; height:38px; font-weight:800; background:${idx === 0 ? 'var(--gold-btn)' : 'var(--sidebar-bg)'}">
+                    #${idx + 1}
+                </div>
+                <div class="test-info">
+                    <div class="test-era">УРОВЕНЬ ${lvl} • ТОЧНОСТЬ ${acc}% • ${player.xp} XP</div>
+                    <div class="test-title">${player.name} ${player.role === 'creator' ? '👑' : ''} ${isMe ? '(Вы)' : ''}</div>
+                    <div class="test-meta">Верных ответов: ${player.correct} из ${player.totalAnswered}</div>
+                </div>
+                <div class="action-row">
+                    <button class="mini-action-btn btn-like ${isLiked ? 'liked' : ''}" onclick="toggleLike('${player.id}')" ${isMe ? 'disabled' : ''}>
+                        ❤️ ${player.likes || 0}
+                    </button>
+                    ${!isMe && player.role !== 'guest' ? `
+                        <button class="mini-action-btn ${isFriend ? 'btn-green' : 'btn-gold'}" onclick="toggleFriend('${player.id}')">
+                            ${isFriend ? '✓ В ДРУЗЬЯХ' : '+ В ДРУЗЬЯ'}
+                        </button>
+                        <button class="mini-action-btn btn-report" onclick="openReportModal('${player.id}', '${player.name}')">
+                            🚩 ЖАЛОБА
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+
+    function changeUserName() {
+        if (currentUser.role === 'guest') return alert('Гости не могут менять имя. Зарегистрируйтесь!');
+        const val = document.getElementById('nameInput').value.trim();
+        const errBox = document.getElementById('nameFilterMsg');
+        const badReason = checkNicknameAllowed(val);
+
+        if (badReason) {
+            errBox.textContent = badReason;
+            errBox.style.display = 'block';
+            return;
+        }
+
+        errBox.style.display = 'none';
+        currentUser.name = val;
+        persistAll();
+        updateAllStatsUI();
+        document.getElementById('nameInput').value = '';
+    }
+
+    function updateAllStatsUI() {
+        if (!currentUser) return;
+        const acc = currentUser.totalAnswered > 0
+            ? Math.round((currentUser.correct / currentUser.totalAnswered) * 100)
+            : 0;
+
+        let rankTitle = ranks[0].title;
+        for (let r of ranks) {
+            if (currentUser.xp >= r.minXp) rankTitle = r.title;
+        }
+
+        const levelNum = Math.floor(currentUser.xp / 150) + 1;
+        const nextLevelXp = levelNum * 150;
+        const progressPercent = Math.round(((currentUser.xp % 150) / 150) * 100);
+
+        const leaderboard = getSortedLeaderboard();
+        const userPlace = leaderboard.findIndex(p => p.id === currentUser.id) + 1;
+
+        const initials = currentUser.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+        document.getElementById('sideAvatar').textContent = initials || 'ИГ';
+        document.getElementById('sideUserName').textContent = currentUser.name.toUpperCase();
+        document.getElementById('sideUserRank').textContent = rankTitle;
+
+        document.getElementById('totalScoreDisplay').textContent = `ОПЫТ: ${currentUser.xp} XP`;
+        document.getElementById('accuracyHeaderBadge').textContent = `ТОЧНОСТЬ: ${acc}%`;
+
+        document.getElementById('sideProgressBar').style.width = `${progressPercent}%`;
+        document.getElementById('sideRankShort').textContent = `УРОВЕНЬ ${levelNum}`;
+        document.getElementById('sidePlaceBadge').textContent = `ТОП: #${userPlace > 0 ? userPlace : 1}`;
+
+        document.getElementById('profileRankTitle').textContent = rankTitle;
+        document.getElementById('profileNameTitle').textContent = currentUser.name;
+        document.getElementById('profileRoleMeta').textContent = `Роль: ${currentUser.role === 'creator' ? 'Создатель (Администратор)' : (currentUser.role === 'guest' ? 'Гостевой доступ' : 'Зарегистрированный участник')}`;
+        document.getElementById('profileXpTitle').textContent = `${currentUser.xp} / ${nextLevelXp} XP`;
+        document.getElementById('profileXpBar').style.width = `${progressPercent}%`;
+        document.getElementById('profileCorrectCount').textContent = `Верных ответов: ${currentUser.correct}`;
+        document.getElementById('profileTotalCount').textContent = `Всего ответов: ${currentUser.totalAnswered}`;
+        document.getElementById('profileAccuracyStat').textContent = `Точность: ${acc}%`;
+
+        // Счётчики друзей, уведомлений и жалоб
+        document.getElementById('friendsCountBadge').textContent = currentUser.friends ? currentUser.friends.length : 0;
+
+        const warnCount = currentUser.warnings ? currentUser.warnings.length : 0;
+        const notifBadge = document.getElementById('notifCountBadge');
+        notifBadge.textContent = warnCount;
+        notifBadge.style.display = warnCount > 0 ? 'inline-block' : 'none';
+
+        const activeWarn = currentUser.warnings && currentUser.warnings.find(w => w.includes('ПРЕДУПРЕЖДЕНИЕ'));
+        const warnBanner = document.getElementById('activeWarningBanner');
+        if (activeWarn) {
+            warnBanner.textContent = activeWarn;
+            warnBanner.style.display = 'block';
+        } else {
+            warnBanner.style.display = 'none';
+        }
+
+        if (currentUser.role === 'creator') {
+            const openReps = allReports.filter(r => r.status === 'open').length;
+            document.getElementById('reportsCountBadge').textContent = openReps;
+        }
+    }
+</script>
+
+</body>
+</html>
