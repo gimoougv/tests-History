@@ -987,6 +987,13 @@
                                 <span id="profileTotalCount">Всего ответов: 0</span>
                                 <span id="profileAccuracyStat">Точность: 0%</span>
                             </div>
+                            <div style="border-top: 1px solid var(--border-light); padding-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                <label class="mini-action-btn btn-green" style="cursor:pointer; padding:10px 16px;">
+                                    📷 ЗАГРУЗИТЬ АВАТАРКУ
+                                    <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+                                </label>
+                                <button class="mini-action-btn btn-report" onclick="removeAvatar()">УДАЛИТЬ ФОТО</button>
+                            </div>
 
                             <div style="border-top: 1px solid var(--border-light); padding-top: 12px; display: flex; gap: 10px;">
                                 <input type="text" id="nameInput" class="auth-input" style="flex:1;" placeholder="Новое имя (проверяется фильтром)...">
