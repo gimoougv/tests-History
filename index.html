@@ -1083,14 +1083,47 @@
     // Фильтр запрещённых слов в никнеймах
     const forbiddenWords = ['дурак', 'идиот', 'мат', 'спам', 'админ', 'рейх', 'наци', 'террор', 'лох', 'сука', 'бля', 'хуй', 'пизд'];
 
-    function checkNicknameAllowed(name) {
-        const lower = name.toLowerCase();
-        if (name.trim().length < 2) return 'Имя должно содержать минимум 2 символа.';
+        function checkNicknameAllowed(name, excludeUserId = null) {
+        const clean = name.trim();
+        const lower = clean.toLowerCase();
+        if (clean.length < 2) return 'Никнейм должен содержать минимум 2 символа.';
         for (let w of forbiddenWords) {
-            if (lower.includes(w)) return `Имя содержит запрещённое слово («${w}»). Выберите другой никнейм.`;
+            if (lower.includes(w)) return `Никнейм содержит запрещённое слово («${w}»). Выберите другой.`;
         }
+        const isTaken = allUsers.some(u => u.id !== excludeUserId && u.name.trim().toLowerCase() === lower);
+        if (isTaken) return 'Этот никнейм уже занят другим игроком! Придумайте уникальный.';
         return null;
     }
+
+    function handleAvatarUpload(event) {
+        if (currentUser.role === 'guest') return alert('Гости не могут ставить аватарку. Зарегистрируйтесь!');
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 140;
+                canvas.height = 140;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, 140, 140);
+                currentUser.avatar = canvas.toDataURL('image/jpeg', 0.8);
+                persistAll();
+                updateAllStatsUI();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeAvatar() {
+        if (!currentUser || currentUser.role === 'guest') return;
+        currentUser.avatar = null;
+        persistAll();
+        updateAllStatsUI();
+    }
+
 
     // Инициализация базы пользователей, жалоб и уведомлений в localStorage
     const defaultUsers = [
